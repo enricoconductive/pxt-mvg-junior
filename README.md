@@ -17,5 +17,6 @@ Musical Video Game Junior: blocchi inventati dagli studenti per MakeCode Arcade.
 - **play drum canvas**: una drum machine a 16 passi su una sola immagine. Clicca sulla griglia e colora un quadratino con un colore acceso per suonare quel tamburo in quel passo.
   Righe dall'alto: cassa (kick), charleston (hi-hat), rullante (snare), tom 1, tom 2, timpano (floor tom), ride, crash, clap, campanaccio (cowbell).
 - **ricarica ogni 5 punti**: un blocco evento. Il codice dentro parte ogni volta che il punteggio (score) arriva a 5, 10, 15... punti.
+- **bomba**: proiettili che partono in cerchio dallo sprite e distruggono tutti i nemici (Enemy) dentro il cerchio. Si scelgono numero di proiettili, diametro e immagine.
 
 > for PXT/arcade

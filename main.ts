@@ -3,7 +3,7 @@
  * Blocks co-designed by Conductive Music and AISTAP students.
  */
 //% weight=100 color="#f0b400" icon="\uf11b" block="MVG Junior"
-//% groups='["Music", "Punti"]'
+//% groups='["Music", "Punti", "Azioni"]'
 namespace mvgJunior {
 
     // Longest single note the sound engine accepts, in ms
@@ -319,6 +319,58 @@ namespace mvgJunior {
                 }
             } else if (now < reached) {
                 reached = now; // score went down: wait for the next threshold again
+            }
+        });
+    }
+
+    // ---------------- Actions ----------------
+
+    /**
+     * Bomba: shoots projectiles in a circle from the sprite and destroys every enemy inside the circle.
+     * @param sprite where the bomb starts, eg: mySprite
+     * @param count how many projectiles, eg: 8
+     * @param diameter the diameter of the circle in pixels, eg: 80
+     * @param img the image of each projectile
+     */
+    //% blockId=mvgjunior_bomb
+    //% block="bomba da $sprite=variables_get(mySprite) con $count proiettili diametro $diameter immagine $img"
+    //% count.defl=8 count.min=1 count.max=36
+    //% diameter.defl=80 diameter.min=10 diameter.max=320
+    //% img.shadow=screen_image_picker
+    //% img.defl="img`.44.&#10;4554&#10;4554&#10;.44.`"
+    //% inlineInputMode=inline
+    //% group="Azioni" weight=70
+    export function bomb(sprite: Sprite, count: number, diameter: number, img: Image): void {
+        if (!sprite || count < 1 || diameter <= 0) return;
+        const x0 = sprite.x;
+        const y0 = sprite.y;
+        const radius = diameter / 2;
+        const speed = 120; // pixels per second
+        const life = Math.max(1, Math.round(radius / speed * 1000)); // ms to reach the edge of the circle
+        const picture = img || image.create(2, 2);
+        if (!img) picture.fill(4);
+
+        // projectiles flying out in a circle
+        for (let i = 0; i < count; i++) {
+            const angle = 2 * Math.PI * i / count;
+            const p = sprites.createProjectileFromSprite(picture, sprite, Math.cos(angle) * speed, Math.sin(angle) * speed);
+            p.lifespan = life;
+        }
+
+        // the wave grows with the projectiles and destroys every enemy it reaches
+        control.runInParallel(() => {
+            const start = game.runtime();
+            let finished = false;
+            while (!finished) {
+                const t = game.runtime() - start;
+                if (t >= life) finished = true;
+                const r = Math.min(radius, speed * t / 1000);
+                for (const e of sprites.allOfKind(SpriteKind.Enemy)) {
+                    const dx = e.x - x0;
+                    const dy = e.y - y0;
+                    if (dx * dx + dy * dy <= r * r) e.destroy(effects.disintegrate, 200);
+                }
+                if (!finished) pause(20);
             }
         });
     }
