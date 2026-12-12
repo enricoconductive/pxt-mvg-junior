@@ -3,7 +3,7 @@
  * Blocks co-designed by Conductive Music and AISTAP students.
  */
 //% weight=100 color="#f0b400" icon="\uf11b" block="MVG Junior"
-//% groups='["Music"]'
+//% groups='["Music", "Punti"]'
 namespace mvgJunior {
 
     // Longest single note the sound engine accepts, in ms
@@ -294,5 +294,32 @@ namespace mvgJunior {
     //% group="Music" weight=94
     export function drumRow(drum: Drum, s1: number, s2: number, s3: number, s4: number, s5: number, s6: number, s7: number, s8: number): void {
         if (collectingRows) collectingRows.push(new DrumRow(drum, [s1, s2, s3, s4, s5, s6, s7, s8]));
+    }
+
+    // ---------------- Points ----------------
+
+    /**
+     * Ricarica: run the code inside every time the score reaches another multiple of the chosen number of points (5, 10, 15...).
+     * @param points how many points between one ricarica and the next, eg: 5
+     */
+    //% blockId=mvgjunior_on_every_points
+    //% block="ricarica ogni $points punti"
+    //% points.defl=5 points.min=1
+    //% group="Punti" weight=80
+    export function onEveryPoints(points: number, handler: () => void): void {
+        if (!handler || points <= 0) return;
+        let reached = Math.floor(info.score() / points);
+        game.onUpdate(() => {
+            const now = Math.floor(info.score() / points);
+            if (now > reached) {
+                // run once for every threshold crossed (e.g. from 4 to 11 points with 5: twice)
+                while (reached < now) {
+                    reached++;
+                    control.runInParallel(handler);
+                }
+            } else if (now < reached) {
+                reached = now; // score went down: wait for the next threshold again
+            }
+        });
     }
 }

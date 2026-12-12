@@ -16,5 +16,6 @@ Musical Video Game Junior: blocchi inventati dagli studenti per MakeCode Arcade.
 - **drum machine**: mettici dentro una riga per ogni tamburo. Ogni riga: scegli il suono dal menu (KIK, HAT, SNR, TM1, TM2, TM3, RID, CRS, CLP, COW), poi scrivi 1 negli 8 passi in cui deve suonare e 0 in quelli in cui sta zitto.
 - **play drum canvas**: una drum machine a 16 passi su una sola immagine. Clicca sulla griglia e colora un quadratino con un colore acceso per suonare quel tamburo in quel passo.
   Righe dall'alto: cassa (kick), charleston (hi-hat), rullante (snare), tom 1, tom 2, timpano (floor tom), ride, crash, clap, campanaccio (cowbell).
+- **ricarica ogni 5 punti**: un blocco evento. Il codice dentro parte ogni volta che il punteggio (score) arriva a 5, 10, 15... punti.
 
 > for PXT/arcade
