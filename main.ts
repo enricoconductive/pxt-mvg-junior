@@ -374,4 +374,70 @@ namespace mvgJunior {
             }
         });
     }
+
+    // ---------------- Orbit ----------------
+
+    class Orbit {
+        constructor(public sprite: Sprite, public center: Sprite, public radius: number,
+            public speed: number, public angle: number) { }
+    }
+
+    let orbits: Orbit[] = null;
+
+    function startOrbitLoop() {
+        if (orbits) return;
+        orbits = [];
+        game.onUpdate(() => {
+            const dt = game.eventContext().deltaTime; // seconds since the last frame
+            orbits = orbits.filter(o => !((o.sprite.flags | o.center.flags) & sprites.Flag.Destroyed));
+            for (const o of orbits) {
+                o.angle += o.speed * dt;
+                const rad = o.angle * Math.PI / 180;
+                o.sprite.x = o.center.x + Math.cos(rad) * o.radius;
+                o.sprite.y = o.center.y + Math.sin(rad) * o.radius;
+            }
+        });
+    }
+
+    /**
+     * Make a sprite spin around another sprite, like a moon around a planet.
+     * @param sprite the sprite that spins, eg: palla
+     * @param center the sprite in the middle, eg: mySprite
+     * @param radius distance from the middle in pixels, eg: 20
+     * @param speed degrees per second; 360 is one full turn per second, negative turns the other way, eg: 180
+     */
+    //% blockId=mvgjunior_orbit
+    //% block="fai girare $sprite=variables_get(palla) intorno a $center=variables_get(mySprite) raggio $radius velocità $speed"
+    //% radius.defl=20 speed.defl=180
+    //% inlineInputMode=inline
+    //% group="Azioni" weight=60
+    export function orbit(sprite: Sprite, center: Sprite, radius: number, speed: number): void {
+        if (!sprite || !center || sprite === center) return;
+        startOrbitLoop();
+        sprite.follow(null); // stop any "follow" so the two movements don't fight
+        sprite.vx = 0;
+        sprite.vy = 0;
+        for (const o of orbits) {
+            if (o.sprite === sprite) {
+                o.center = center;
+                o.radius = radius;
+                o.speed = speed;
+                return;
+            }
+        }
+        const startAngle = Math.atan2(sprite.y - center.y, sprite.x - center.x) * 180 / Math.PI;
+        orbits.push(new Orbit(sprite, center, radius, speed, startAngle));
+    }
+
+    /**
+     * Stop a sprite from spinning around another sprite.
+     * @param sprite the sprite that is spinning, eg: palla
+     */
+    //% blockId=mvgjunior_stop_orbit
+    //% block="smetti di far girare $sprite=variables_get(palla)"
+    //% group="Azioni" weight=59
+    export function stopOrbit(sprite: Sprite): void {
+        if (!orbits || !sprite) return;
+        orbits = orbits.filter(o => o.sprite !== sprite);
+    }
 }
