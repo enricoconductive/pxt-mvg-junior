@@ -43,24 +43,39 @@ namespace mvgJunior {
         }
     }
 
+    // Most notes the Arcade sound engine can play at once
+    const MAX_CHORD_NOTES = 8;
+
     /**
-     * Play three notes together, as a chord.
+     * Play notes together, as a chord. Press + to add notes and - to remove them.
+     * @param wave the type of sound, eg: WaveShape.Sine
+     * @param duration how long the chord lasts, eg: BeatFraction.Whole
+     * @param playbackMode wait for the chord to end, or play it in the background
      * @param note1 the first note, eg: Note.C
      * @param note2 the second note, eg: Note.E
      * @param note3 the third note, eg: Note.G
-     * @param duration how long the chord lasts, eg: BeatFraction.Whole
-     * @param playbackMode wait for the chord to end, or play it in the background
-     * @param wave the type of sound, eg: WaveShape.Sine
      */
     //% blockId=mvgjunior_play_chord
-    //% block="play chord $note1 $note2 $note3 for $duration with sound $wave $playbackMode"
+    //% block="play chord with sound $wave for $duration $playbackMode notes $note1 $note2 $note3 || $note4 $note5 $note6 $note7 $note8"
+    //% duration.shadow=device_beat
     //% note1.shadow=device_note note1.defl=262
     //% note2.shadow=device_note note2.defl=330
     //% note3.shadow=device_note note3.defl=392
-    //% duration.shadow=device_beat
+    //% note4.shadow=device_note note4.defl=523
+    //% note5.shadow=device_note note5.defl=659
+    //% note6.shadow=device_note note6.defl=784
+    //% note7.shadow=device_note note7.defl=1047
+    //% note8.shadow=device_note note8.defl=1319
+    //% expandableArgumentMode=enabled
     //% inlineInputMode=inline
     //% group="Music" weight=100
-    export function playChord(note1: number, note2: number, note3: number, duration: number, playbackMode: music.PlaybackMode, wave: WaveShape = WaveShape.Sine): void {
-        new ChordPlayable([note1, note2, note3], duration, waveCode(wave)).play(playbackMode);
+    export function playChord(wave: WaveShape, duration: number, playbackMode: music.PlaybackMode,
+        note1: number, note2: number, note3: number,
+        note4?: number, note5?: number, note6?: number, note7?: number, note8?: number): void {
+        const notes: number[] = [];
+        for (const n of [note1, note2, note3, note4, note5, note6, note7, note8]) {
+            if (n && n > 0 && notes.length < MAX_CHORD_NOTES) notes.push(n);
+        }
+        new ChordPlayable(notes, duration, waveCode(wave)).play(playbackMode);
     }
 }
