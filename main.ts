@@ -221,7 +221,7 @@ namespace mvgJunior {
     }
 
     class DrumRow {
-        constructor(public pattern: Image, public drum: Drum) { }
+        constructor(public drum: Drum, public steps: boolean[]) { }
     }
 
     // Rows collected while a "drum machine" block runs its inside
@@ -247,29 +247,11 @@ namespace mvgJunior {
             for (let step = 0; step < DRUM_STEPS; step++) {
                 if (this.stopped) return;
                 for (const row of this.rows) {
-                    if (row.pattern && isHit(row.pattern.getPixel(step, 0))) playDrum(row.drum);
+                    if (row.steps[step]) playDrum(row.drum);
                 }
                 pause(stepMs);
             }
         }
-    }
-
-    /**
-     * A strip of 16 steps for one drum.
-     */
-    //% blockId=mvgjunior_drum_strip block="$steps"
-    //% shim=TD_ID
-    //% steps.fieldEditor="sprite"
-    //% steps.fieldOptions.taggedTemplate="img"
-    //% steps.fieldOptions.decompileIndirectFixedInstances="true"
-    //% steps.fieldOptions.decompileArgumentAsString="true"
-    //% steps.fieldOptions.initWidth=16
-    //% steps.fieldOptions.initHeight=1
-    //% steps.fieldOptions.disableResize=true
-    //% duplicateShadowOnDrag
-    //% blockHidden=true
-    export function _drumStrip(steps: Image): Image {
-        return steps;
     }
 
     /**
@@ -293,16 +275,30 @@ namespace mvgJunior {
     }
 
     /**
-     * One drum row: colour a square to play the drum on that step. Put it inside a drum machine block.
-     * @param steps the 16 steps
+     * One drum row: choose the drum, then switch ON the steps where it plays. Put it inside a drum machine block.
      * @param drum the drum sound
      */
     //% blockId=mvgjunior_drum_row
-    //% block="$steps $drum"
-    //% steps.shadow=mvgjunior_drum_strip
-    //% steps.defl="img`ddddbbbbddddbbbb`"
+    //% block="$drum $s1 $s2 $s3 $s4 · $s5 $s6 $s7 $s8 · $s9 $s10 $s11 $s12 · $s13 $s14 $s15 $s16"
+    //% s1.shadow=toggleOnOff s1.defl=false
+    //% s2.shadow=toggleOnOff s2.defl=false
+    //% s3.shadow=toggleOnOff s3.defl=false
+    //% s4.shadow=toggleOnOff s4.defl=false
+    //% s5.shadow=toggleOnOff s5.defl=false
+    //% s6.shadow=toggleOnOff s6.defl=false
+    //% s7.shadow=toggleOnOff s7.defl=false
+    //% s8.shadow=toggleOnOff s8.defl=false
+    //% s9.shadow=toggleOnOff s9.defl=false
+    //% s10.shadow=toggleOnOff s10.defl=false
+    //% s11.shadow=toggleOnOff s11.defl=false
+    //% s12.shadow=toggleOnOff s12.defl=false
+    //% s13.shadow=toggleOnOff s13.defl=false
+    //% s14.shadow=toggleOnOff s14.defl=false
+    //% s15.shadow=toggleOnOff s15.defl=false
+    //% s16.shadow=toggleOnOff s16.defl=false
+    //% inlineInputMode=inline
     //% group="Music" weight=94
-    export function drumRow(steps: Image, drum: Drum): void {
-        if (collectingRows) collectingRows.push(new DrumRow(steps, drum));
+    export function drumRow(drum: Drum, s1: boolean, s2: boolean, s3: boolean, s4: boolean, s5: boolean, s6: boolean, s7: boolean, s8: boolean, s9: boolean, s10: boolean, s11: boolean, s12: boolean, s13: boolean, s14: boolean, s15: boolean, s16: boolean): void {
+        if (collectingRows) collectingRows.push(new DrumRow(drum, [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16]));
     }
 }
