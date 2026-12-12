@@ -220,8 +220,10 @@ namespace mvgJunior {
         Cowbell = 9
     }
 
+    const MACHINE_STEPS = 8;
+
     class DrumRow {
-        constructor(public drum: Drum, public steps: boolean[]) { }
+        constructor(public drum: Drum, public steps: number[]) { }
     }
 
     // Rows collected while a "drum machine" block runs its inside
@@ -243,8 +245,8 @@ namespace mvgJunior {
         }
 
         playOnce() {
-            const stepMs = 60000 / Math.max(this.bpm, 1) / 4; // each step is a sixteenth note
-            for (let step = 0; step < DRUM_STEPS; step++) {
+            const stepMs = 60000 / Math.max(this.bpm, 1) / 2; // each step is an eighth note
+            for (let step = 0; step < MACHINE_STEPS; step++) {
                 if (this.stopped) return;
                 for (const row of this.rows) {
                     if (row.steps[step]) playDrum(row.drum);
@@ -275,30 +277,22 @@ namespace mvgJunior {
     }
 
     /**
-     * One drum row: choose the drum, then switch ON the steps where it plays. Put it inside a drum machine block.
+     * One drum row: choose the drum, then type 1 on the steps where it plays and 0 where it rests. Put it inside a drum machine block.
      * @param drum the drum sound
      */
     //% blockId=mvgjunior_drum_row
-    //% block="$drum $s1 $s2 $s3 $s4 · $s5 $s6 $s7 $s8 · $s9 $s10 $s11 $s12 · $s13 $s14 $s15 $s16"
-    //% s1.shadow=toggleOnOff s1.defl=false
-    //% s2.shadow=toggleOnOff s2.defl=false
-    //% s3.shadow=toggleOnOff s3.defl=false
-    //% s4.shadow=toggleOnOff s4.defl=false
-    //% s5.shadow=toggleOnOff s5.defl=false
-    //% s6.shadow=toggleOnOff s6.defl=false
-    //% s7.shadow=toggleOnOff s7.defl=false
-    //% s8.shadow=toggleOnOff s8.defl=false
-    //% s9.shadow=toggleOnOff s9.defl=false
-    //% s10.shadow=toggleOnOff s10.defl=false
-    //% s11.shadow=toggleOnOff s11.defl=false
-    //% s12.shadow=toggleOnOff s12.defl=false
-    //% s13.shadow=toggleOnOff s13.defl=false
-    //% s14.shadow=toggleOnOff s14.defl=false
-    //% s15.shadow=toggleOnOff s15.defl=false
-    //% s16.shadow=toggleOnOff s16.defl=false
+    //% block="$drum $s1 $s2 $s3 $s4 · $s5 $s6 $s7 $s8"
+    //% s1.defl=0
+    //% s2.defl=0
+    //% s3.defl=0
+    //% s4.defl=0
+    //% s5.defl=0
+    //% s6.defl=0
+    //% s7.defl=0
+    //% s8.defl=0
     //% inlineInputMode=inline
     //% group="Music" weight=94
-    export function drumRow(drum: Drum, s1: boolean, s2: boolean, s3: boolean, s4: boolean, s5: boolean, s6: boolean, s7: boolean, s8: boolean, s9: boolean, s10: boolean, s11: boolean, s12: boolean, s13: boolean, s14: boolean, s15: boolean, s16: boolean): void {
-        if (collectingRows) collectingRows.push(new DrumRow(drum, [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16]));
+    export function drumRow(drum: Drum, s1: number, s2: number, s3: number, s4: number, s5: number, s6: number, s7: number, s8: number): void {
+        if (collectingRows) collectingRows.push(new DrumRow(drum, [s1, s2, s3, s4, s5, s6, s7, s8]));
     }
 }
