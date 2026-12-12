@@ -185,7 +185,7 @@ namespace mvgJunior {
      * @param playbackMode play once and wait, play in the background, or keep looping
      */
     //% blockId=mvgjunior_play_drum_pattern
-    //% block="play drum pattern $pattern at $bpm bpm $playbackMode"
+    //% block="play drum canvas $pattern at $bpm bpm $playbackMode"
     //% pattern.shadow=mvgjunior_drum_grid
     //% pattern.defl="img`ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb`"
     //% bpm.min=40 bpm.max=240 bpm.defl=120
@@ -193,5 +193,116 @@ namespace mvgJunior {
     //% group="Music" weight=90
     export function playDrumPattern(pattern: Image, bpm: number, playbackMode: music.PlaybackMode): void {
         new DrumPatternPlayable(pattern, bpm).play(playbackMode);
+    }
+
+    // ---------------- Drum machine with one row per drum ----------------
+
+    export enum Drum {
+        //% block="KIK"
+        Kick = 0,
+        //% block="HAT"
+        HiHat = 1,
+        //% block="SNR"
+        Snare = 2,
+        //% block="TM1"
+        Tom1 = 3,
+        //% block="TM2"
+        Tom2 = 4,
+        //% block="TM3"
+        FloorTom = 5,
+        //% block="RID"
+        Ride = 6,
+        //% block="CRS"
+        Crash = 7,
+        //% block="CLP"
+        Clap = 8,
+        //% block="COW"
+        Cowbell = 9
+    }
+
+    class DrumRow {
+        constructor(public pattern: Image, public drum: Drum) { }
+    }
+
+    // Rows collected while a "drum machine" block runs its inside
+    let collectingRows: DrumRow[] = null;
+
+    class DrumMachinePlayable extends music.Playable {
+        constructor(public rows: DrumRow[], public bpm: number) {
+            super();
+        }
+
+        play(playbackMode: music.PlaybackMode) {
+            if (playbackMode === music.PlaybackMode.LoopingInBackground) {
+                this.loop();
+            } else if (playbackMode === music.PlaybackMode.InBackground) {
+                control.runInParallel(() => this.playOnce());
+            } else {
+                this.playOnce();
+            }
+        }
+
+        playOnce() {
+            const stepMs = 60000 / Math.max(this.bpm, 1) / 4; // each step is a sixteenth note
+            for (let step = 0; step < DRUM_STEPS; step++) {
+                if (this.stopped) return;
+                for (const row of this.rows) {
+                    if (row.pattern && isHit(row.pattern.getPixel(step, 0))) playDrum(row.drum);
+                }
+                pause(stepMs);
+            }
+        }
+    }
+
+    /**
+     * A strip of 16 steps for one drum.
+     */
+    //% blockId=mvgjunior_drum_strip block="$steps"
+    //% shim=TD_ID
+    //% steps.fieldEditor="sprite"
+    //% steps.fieldOptions.taggedTemplate="img"
+    //% steps.fieldOptions.decompileIndirectFixedInstances="true"
+    //% steps.fieldOptions.decompileArgumentAsString="true"
+    //% steps.fieldOptions.initWidth=16
+    //% steps.fieldOptions.initHeight=1
+    //% steps.fieldOptions.disableResize=true
+    //% duplicateShadowOnDrag
+    //% blockHidden=true
+    export function _drumStrip(steps: Image): Image {
+        return steps;
+    }
+
+    /**
+     * A drum machine: put drum rows inside it. Each row plays one drum over 16 steps.
+     * @param bpm the tempo in beats per minute, eg: 120
+     * @param playbackMode play once and wait, play in the background, or keep looping
+     * @param rows the drum rows
+     */
+    //% blockId=mvgjunior_drum_machine
+    //% block="drum machine at $bpm bpm $playbackMode"
+    //% handlerStatement=1
+    //% bpm.min=40 bpm.max=240 bpm.defl=120
+    //% group="Music" weight=95
+    export function drumMachine(bpm: number, playbackMode: music.PlaybackMode, rows: () => void): void {
+        const previous = collectingRows;
+        collectingRows = [];
+        rows();
+        const collected = collectingRows;
+        collectingRows = previous;
+        new DrumMachinePlayable(collected, bpm).play(playbackMode);
+    }
+
+    /**
+     * One drum row: colour a square to play the drum on that step. Put it inside a drum machine block.
+     * @param steps the 16 steps
+     * @param drum the drum sound
+     */
+    //% blockId=mvgjunior_drum_row
+    //% block="$steps $drum"
+    //% steps.shadow=mvgjunior_drum_strip
+    //% steps.defl="img`ddddbbbbddddbbbb`"
+    //% group="Music" weight=94
+    export function drumRow(steps: Image, drum: Drum): void {
+        if (collectingRows) collectingRows.push(new DrumRow(steps, drum));
     }
 }
