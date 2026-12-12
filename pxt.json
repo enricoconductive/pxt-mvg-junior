@@ -1,5 +1,6 @@
 {
     "name": "mvg-junior",
+    "displayName": "MVG Junior",
     "version": "0.0.1",
     "description": "Blocks co-designed for Microsoft MakeCode Arcade by Conductive Music and AISTAP students",
     "license": "MIT",
