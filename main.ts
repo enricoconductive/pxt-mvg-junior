@@ -78,4 +78,120 @@ namespace mvgJunior {
         }
         new ChordPlayable(notes, duration, waveCode(wave)).play(playbackMode);
     }
+
+    // ---------------- Drum machine ----------------
+
+    const DRUM_STEPS = 16;
+    const DRUM_ROWS = 10;
+    // Guide colours of the empty grid: light (13) and darker (11) every four steps.
+    // Any other colour painted on a square means "play".
+    function isHit(colour: number): boolean {
+        return colour != 0 && colour != 11 && colour != 13;
+    }
+
+    // One drum sound: a list of segments [wave, ms, startHz, endHz, startVolume, endVolume]
+    function playSegments(segments: number[][]) {
+        const buf = control.createBuffer(12 * segments.length);
+        let ptr = 0;
+        for (const s of segments) {
+            ptr = music.addNote(buf, ptr, s[1], s[4], s[5], s[0], s[2], music.volume(), s[3]);
+        }
+        music.playInstructions(0, buf);
+    }
+
+    // Wave codes: 1 triangle, 3 sine, 5 white noise, 15 square
+    function playDrum(row: number) {
+        switch (row) {
+            case 0: // kick
+                playSegments([[3, 140, 150, 40, 255, 0]]); break;
+            case 1: // hi-hat
+                playSegments([[5, 45, 8000, 8000, 140, 0]]); break;
+            case 2: // snare
+                playSegments([[5, 130, 4000, 4000, 200, 0]]);
+                playSegments([[3, 70, 190, 150, 180, 0]]); break;
+            case 3: // tom 1 (high)
+                playSegments([[3, 170, 280, 190, 255, 0]]); break;
+            case 4: // tom 2 (mid)
+                playSegments([[3, 190, 200, 140, 255, 0]]); break;
+            case 5: // tom 3 (floor tom)
+                playSegments([[3, 240, 140, 90, 255, 0]]); break;
+            case 6: // ride cymbal
+                playSegments([[5, 280, 6000, 6000, 70, 0]]);
+                playSegments([[1, 280, 2800, 2700, 60, 0]]); break;
+            case 7: // crash cymbal
+                playSegments([[5, 800, 6000, 6000, 200, 0]]); break;
+            case 8: // clap
+                playSegments([[5, 12, 5000, 5000, 220, 60], [5, 10, 5000, 5000, 0, 0],
+                    [5, 12, 5000, 5000, 220, 60], [5, 10, 5000, 5000, 0, 0],
+                    [5, 100, 5000, 5000, 200, 0]]); break;
+            case 9: // cowbell
+                playSegments([[15, 140, 800, 800, 150, 0]]);
+                playSegments([[15, 140, 540, 540, 150, 0]]); break;
+        }
+    }
+
+    class DrumPatternPlayable extends music.Playable {
+        constructor(public pattern: Image, public bpm: number) {
+            super();
+        }
+
+        play(playbackMode: music.PlaybackMode) {
+            if (playbackMode === music.PlaybackMode.LoopingInBackground) {
+                this.loop();
+            } else if (playbackMode === music.PlaybackMode.InBackground) {
+                control.runInParallel(() => this.playOnce());
+            } else {
+                this.playOnce();
+            }
+        }
+
+        playOnce() {
+            if (!this.pattern) return;
+            const stepMs = 60000 / Math.max(this.bpm, 1) / 4; // each step is a sixteenth note
+            for (let step = 0; step < DRUM_STEPS; step++) {
+                if (this.stopped) return;
+                for (let row = 0; row < DRUM_ROWS; row++) {
+                    if (isHit(this.pattern.getPixel(step, row))) playDrum(row);
+                }
+                pause(stepMs);
+            }
+        }
+    }
+
+    /**
+     * The drum grid: 16 steps (columns) and 10 drums (rows).
+     * Rows from the top: kick, hi-hat, snare, tom 1, tom 2, floor tom, ride, crash, clap, cowbell.
+     */
+    //% blockId=mvgjunior_drum_grid block="$pattern"
+    //% shim=TD_ID
+    //% pattern.fieldEditor="sprite"
+    //% pattern.fieldOptions.taggedTemplate="img"
+    //% pattern.fieldOptions.decompileIndirectFixedInstances="true"
+    //% pattern.fieldOptions.decompileArgumentAsString="true"
+    //% pattern.fieldOptions.initWidth=16
+    //% pattern.fieldOptions.initHeight=10
+    //% pattern.fieldOptions.disableResize=true
+    //% duplicateShadowOnDrag
+    //% blockHidden=true
+    export function _drumGrid(pattern: Image): Image {
+        return pattern;
+    }
+
+    /**
+     * Play a 16-step drum pattern. Paint a square with any bright colour to play that drum on that step.
+     * Rows from the top: kick, hi-hat, snare, tom 1, tom 2, floor tom, ride, crash, clap, cowbell.
+     * @param pattern the drum grid
+     * @param bpm the tempo in beats per minute, eg: 120
+     * @param playbackMode play once and wait, play in the background, or keep looping
+     */
+    //% blockId=mvgjunior_play_drum_pattern
+    //% block="play drum pattern $pattern at $bpm bpm $playbackMode"
+    //% pattern.shadow=mvgjunior_drum_grid
+    //% pattern.defl="img`ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb&#10;ddddbbbbddddbbbb`"
+    //% bpm.min=40 bpm.max=240 bpm.defl=120
+    //% inlineInputMode=inline
+    //% group="Music" weight=90
+    export function playDrumPattern(pattern: Image, bpm: number, playbackMode: music.PlaybackMode): void {
+        new DrumPatternPlayable(pattern, bpm).play(playbackMode);
+    }
 }
